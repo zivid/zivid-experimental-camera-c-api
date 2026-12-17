@@ -1,0 +1,40 @@
+#!/bin/bash
+
+export DEBIAN_FRONTEND=noninteractive
+
+function apt-yes {
+    apt-get --assume-yes "$@"
+}
+
+apt-yes update || exit
+apt-yes dist-upgrade || exit
+
+apt-yes install \
+    cargo \
+    clang \
+    clang-tidy \
+    cmake \
+    dotnet-sdk-8.0 \
+    g++ \
+    ninja-build \
+    rust-clippy \
+    rustc \
+    wget ||
+    exit $?
+
+newest_gcc_major=$(ls -1 /usr/lib/gcc/x86_64-linux-gnu/ | sort --numeric-sort | tail --lines=1)
+apt-yes install "libstdc++-${newest_gcc_major}-dev" || exit $?
+
+source /etc/os-release || exit
+
+function install_www_deb {
+    TMP_DIR=$(mktemp --tmpdir --directory zivid-sdk-install-www-deb-XXXX) || exit
+    pushd $TMP_DIR || exit
+    wget -nv "$@" || exit
+    apt-yes install --fix-broken ./*deb || exit
+    popd || exit
+    rm -r $TMP_DIR || exit
+}
+
+install_www_deb "https://downloads.zivid.com/sdk/releases/2.19.0+b5c53d0f-1/u${VERSION_ID:0:2}/zivid-opencl_2.19.0+b5c53d0f-1_amd64.deb" || exit
+install_www_deb "https://downloads.zivid.com/sdk/releases/2.19.0+b5c53d0f-1/u${VERSION_ID:0:2}/zivid-genicam_2.19.0+b5c53d0f-1_amd64.deb" || exit
