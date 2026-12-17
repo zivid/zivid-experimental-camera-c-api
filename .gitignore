@@ -1,0 +1,8 @@
+/build
+target/
+bin/
+obj/
+*.swp
+*.swo
+.idea
+cmake-build-*
